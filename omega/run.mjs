@@ -183,3 +183,181 @@ for (const issue of issues) {
 }
 
 console.log("Batch processing completed.");
+
+// --- Morning Report Generator Step ---
+const generatedAt = new Date().toISOString();
+const runId = 'run_' + Date.now();
+
+let logEntries = [];
+if (fs.existsSync(runLogPath)) {
+  const logContent = fs.readFileSync(runLogPath, 'utf8');
+  logEntries = logContent.split('\n')
+    .filter(line => line.trim())
+    .map(line => {
+      try { return JSON.parse(line); } catch { return null; }
+    })
+    .filter(Boolean);
+}
+
+let totalScanned = issues.length;
+let analyzed = Object.keys(results).length;
+let skipped = 0;
+let failed = 0;
+let resumedFromCheckpoint = 0;
+let skipReasons = {};
+
+for (const issue of issues) {
+  const repo = issue.repository || 'unknown';
+  const issueNumber = issue.number || issue.id || 'unknown';
+  const issueKey = `${repo}#${issueNumber}`;
+  const cpStatus = checkpoints[issueKey];
+  if (cpStatus === 'COMPLETED') {
+    // Check if it was skipped or run
+    const entry = logEntries.find(e => e.issue === issueKey && e.status === 'SKIPPED_COMPLETED');
+    if (entry) {
+      skipped++;
+      skipReasons[issueKey] = 'Already completed in checkpoint';
+      resumedFromCheckpoint++;
+    }
+  } else if (cpStatus === 'FAILED') {
+    failed++;
+  }
+}
+
+let totalCompleted = Object.values(checkpoints.status || checkpoints).filter(v => v === 'COMPLETED').length;
+let totalProcessing = Object.values(checkpoints.status || checkpoints).filter(v => v === 'PROCESSING').length;
+let totalFailed = Object.values(checkpoints.status || checkpoints).filter(v => v === 'FAILED').length;
+
+let hasRetries = logEntries.some(e => e.status === 'RETRYING');
+let runHealth = "HEALTHY";
+if (failed > 0 || hasRetries) {
+  runHealth = "DEGRADED";
+}
+if (resumedFromCheckpoint > 0 && failed === 0 && !hasRetries) {
+  runHealth = "PARTIAL_RECOVERY";
+}
+
+let headline = `Scanned ${totalScanned}, analyzed ${analyzed}, skipped ${skipped}, failed ${failed}.`;
+
+// Build topPicks from results
+let topPicks = [];
+for (const [issueKey, data] of Object.entries(results)) {
+  if (data && typeof data === 'object') {
+    topPicks.push({
+      issueKey,
+      title: data.title || issueKey,
+      url: data.url || `https://github.com/${issueKey.replace('#', '/issues/')}`,
+      priority: data.priority || 'medium',
+      category: data.category || 'general',
+      whyNow: data.summary || data.analysis || 'Actionable recommendation identified.',
+      suggestedFirstStep: (data.recommendations && data.recommendations[0]) || 'Review issue details.'
+    });
+  }
+}
+
+// Sort topPicks by priority (high > medium > low)
+const priorityRank = { high: 3, medium: 2, low: 1 };
+topPicks.sort((a, b) => (priorityRank[b.priority.toLowerCase()] || 2) - (priorityRank[a.priority.toLowerCase()] || 2));
+
+// Build whatWentWrong
+let whatWentWrong = [];
+for (const entry of logEntries) {
+  if (entry.status === 'RETRYING' || entry.status === 'FAILED') {
+    whatWentWrong.push({
+      issueKey: entry.issue,
+      type: entry.status === 'FAILED' ? 'FAILED' : 'RETRY',
+      attempts: entry.attempt || 1,
+      error: entry.error || 'Unknown error'
+    });
+  }
+}
+
+const morningReport = {
+  generatedAt,
+  runId,
+  runHealth,
+  headline,
+  workDone: {
+    totalScanned,
+    analyzed,
+    skipped,
+    failed,
+    resumedFromCheckpoint,
+    skipReasons
+  },
+  topPicks,
+  whatWentWrong,
+  checkpointStatus: {
+    totalCompleted,
+    totalProcessing,
+    totalFailed
+  },
+  fixes: "Analysis only — MVP makes no code changes."
+};
+
+const jsonReportPath = path.join('omega', 'output', 'morning-report.json');
+const tempJsonPath = jsonReportPath + '.' + Date.now() + '.tmp';
+fs.writeFileSync(tempJsonPath, JSON.stringify(morningReport, null, 2), 'utf8');
+fs.renameSync(tempJsonPath, jsonReportPath);
+
+// Generate Markdown report
+let mdContent = `# NightShift Morning Report
+
+**Run ID:** \`${runId}\`  
+**Generated At:** \`${generatedAt}\`  
+**Health Status:** \`${runHealth}\`  
+
+> **Headline:** ${headline}
+
+---
+
+## 📊 Work Done
+
+| Metric | Count |
+| :--- | :--- |
+| **Total Scanned** | ${totalScanned} |
+| **Analyzed** | ${analyzed} |
+| **Skipped** | ${skipped} |
+| **Failed** | ${failed} |
+| **Resumed From Checkpoint** | ${resumedFromCheckpoint} |
+
+### Skip Reasons
+${Object.keys(skipReasons).length > 0 ? Object.entries(skipReasons).map(([k, v]) => `- **${k}**: ${v}`).join('\n') : '_None_'}
+
+---
+
+## 🔥 Needs Your Attention — Top Picks
+
+${topPicks.length > 0 ? topPicks.map((p, idx) => `### ${idx + 1}. [${p.title}](${p.url}) (\`${p.issueKey}\`)
+- **Priority:** **${p.priority.toUpperCase()}** | **Category:** ${p.category}
+- **Why Now:** ${p.whyNow}
+- **Suggested First Step:** ${p.suggestedFirstStep}
+`).join('\n') : '_No analyzed issues available._'}
+
+---
+
+## ⚠️ What Went Wrong & Recovery
+
+${whatWentWrong.length > 0 ? whatWentWrong.map(w => `- **${w.issueKey}** [\`${w.type}\`] (Attempt ${w.attempts}): \`${w.error}\``).join('\n') : 'All clear — zero errors.'}
+
+---
+
+## 🛡️ Fixes & Scope
+> Analysis only — MVP makes no code changes.
+`;
+
+const mdReportPath = path.join('omega', 'output', 'morning-report.md');
+const tempMdPath = mdReportPath + '.' + Date.now() + '.tmp';
+fs.writeFileSync(tempMdPath, mdContent, 'utf8');
+fs.renameSync(tempMdPath, mdReportPath);
+
+// Log final JSON line to runs/nightshift-run.log
+const finalLogLine = JSON.stringify({
+  timestamp: generatedAt,
+  status: "MORNING_REPORT_GENERATED",
+  jsonReport: jsonReportPath,
+  markdownReport: mdReportPath
+});
+console.log(finalLogLine);
+fs.appendFileSync(runLogPath, finalLogLine + '\n', 'utf8');
+
