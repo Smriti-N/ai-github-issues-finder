@@ -1,1 +1,5 @@
 runs/
+
+.env
+_pycache_/
+analysis_output.json
