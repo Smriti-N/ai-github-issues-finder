@@ -1,0 +1,6 @@
+{
+  "id": "nightshift-issue-analyzer",
+  "name": "NightShift Issue Analyzer",
+  "instructions": "Analyze the provided GitHub issue JSON. Return strictly a JSON object with keys: analysis, category, priority, recommendations. Never claim to read or write files.",
+  "model": "google/api:gemini-3.5-flash-lite"
+}

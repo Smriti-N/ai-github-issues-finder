@@ -1,0 +1,22 @@
+{
+  "id": "ISS_1042",
+  "repository": "NightShift/nightshift-core",
+  "number": 42,
+  "title": "Fix memory leak in background worker job queue processor",
+  "url": "https://github.com/NightShift/nightshift-core/issues/42",
+  "labels": ["bug", "memory-leak", "priority/high"],
+  "state": "open",
+  "assignees": [],
+  "hasLinkedPR": false,
+  "processingStatus": "COMPLETED",
+  "eligibility": "ELIGIBLE",
+  "skipReason": null,
+  "category": "performance",
+  "priority": "high",
+  "duplicateCandidates": [],
+  "summary": "Long-running background worker processes accumulate unreleased database connections over time, eventually causing OOM exceptions.",
+  "recommendations": [
+    "Check how database connections are opened and closed for each job",
+    "Ensure every database connection is closed after each job, even when the job fails"
+  ]
+}
