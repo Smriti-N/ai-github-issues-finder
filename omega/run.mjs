@@ -72,15 +72,19 @@ function writeResults() {
   fs.renameSync(tempPath, resultsPath);
 }
 
+const currentRunLogs = [];
+
 function logMessage(issueKey, status, attempt, errorMsg) {
   const timestamp = new Date().toISOString();
-  const logLine = JSON.stringify({
+  const logEntry = {
     timestamp,
     issue: issueKey,
     status,
     attempt,
     error: errorMsg || null
-  });
+  };
+  currentRunLogs.push(logEntry);
+  const logLine = JSON.stringify(logEntry);
   console.log(logLine);
   fs.appendFileSync(runLogPath, logLine + '\n', 'utf8');
 }
@@ -188,16 +192,7 @@ console.log("Batch processing completed.");
 const generatedAt = new Date().toISOString();
 const runId = 'run_' + Date.now();
 
-let logEntries = [];
-if (fs.existsSync(runLogPath)) {
-  const logContent = fs.readFileSync(runLogPath, 'utf8');
-  logEntries = logContent.split('\n')
-    .filter(line => line.trim())
-    .map(line => {
-      try { return JSON.parse(line); } catch { return null; }
-    })
-    .filter(Boolean);
-}
+let logEntries = currentRunLogs;
 
 let totalScanned = issues.length;
 let analyzed = Object.keys(results).length;
@@ -269,6 +264,23 @@ for (const entry of logEntries) {
       attempts: entry.attempt || 1,
       error: entry.error || 'Unknown error'
     });
+  }
+}
+
+for (const issue of issues) {
+  const repo = issue.repository || 'unknown';
+  const issueNumber = issue.number || issue.id || 'unknown';
+  const issueKey = `${repo}#${issueNumber}`;
+  if (checkpoints[issueKey] === 'PROCESSING') {
+    // Check if already in whatWentWrong
+    if (!whatWentWrong.some(w => w.issueKey === issueKey)) {
+      whatWentWrong.push({
+        issueKey,
+        type: "STUCK_PROCESSING",
+        attempts: 0,
+        error: "Issue did not finish processing in checkpoint"
+      });
+    }
   }
 }
 
