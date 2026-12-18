@@ -1,3 +1,5 @@
+const fs = require("fs");
+const path = require("path");
 const express = require("express");
 const cors = require("cors");
 require("dotenv").config();
@@ -8,17 +10,76 @@ const PORT = process.env.PORT || 5000;
 app.use(cors());
 app.use(express.json());
 
+const DATA_DIR = path.join(__dirname, "data");
+const RUNS_FILE = path.join(DATA_DIR, "runs.json");
+
+const INITIAL_RUN = {
+  run_id: "run_omega_default_001",
+  pipeline_status: "COMPLETED",
+  source: "omega_run",
+  generated_at: new Date().toISOString(),
+  issues: [
+    {
+      issue_number: 301,
+      title: "Add GitHub rate-limit backoff in Omega collector",
+      status: "ELIGIBLE",
+      reason: "Clear implementation scope with minimal external dependency changes.",
+      url: "https://github.com/example/repo/issues/301"
+    },
+    {
+      issue_number: 302,
+      title: "Refactor legacy CLI flag parser",
+      status: "SKIPPED",
+      reason: "Requires major architectural changes across legacy entrypoints.",
+      url: "https://github.com/example/repo/issues/302"
+    }
+  ]
+};
+
 /**
- * In-memory storage adapter for Runs.
- * Structured so a database (e.g., MongoDB/Mongoose) can be plugged in later.
+ * File-system persistent storage adapter for Runs with idempotent fallback seed.
  */
 class RunsRepository {
   constructor() {
-    this.runs = [];
+    this.ensureStorage();
+  }
+
+  ensureStorage() {
+    if (!fs.existsSync(DATA_DIR)) {
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+    }
+    if (!fs.existsSync(RUNS_FILE)) {
+      const initialRuns = [INITIAL_RUN];
+      fs.writeFileSync(RUNS_FILE, JSON.stringify(initialRuns, null, 2), "utf8");
+    }
+  }
+
+  loadRuns() {
+    try {
+      this.ensureStorage();
+      const raw = fs.readFileSync(RUNS_FILE, "utf8");
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        return parsed;
+      }
+    } catch (e) {
+      console.error("Error reading runs file:", e);
+    }
+    return [INITIAL_RUN];
+  }
+
+  saveRuns(runs) {
+    try {
+      this.ensureStorage();
+      fs.writeFileSync(RUNS_FILE, JSON.stringify(runs, null, 2), "utf8");
+    } catch (e) {
+      console.error("Error writing runs file:", e);
+    }
   }
 
   async getAll() {
-    return [...this.runs].sort(
+    const runs = this.loadRuns();
+    return [...runs].sort(
       (a, b) => new Date(b.generated_at) - new Date(a.generated_at)
     );
   }
@@ -29,7 +90,15 @@ class RunsRepository {
   }
 
   async create(runData) {
-    this.runs.push(runData);
+    const runs = this.loadRuns();
+    // Avoid duplicate run_id if already present
+    const existingIndex = runs.findIndex(r => r.run_id === runData.run_id);
+    if (existingIndex >= 0) {
+      runs[existingIndex] = runData;
+    } else {
+      runs.push(runData);
+    }
+    this.saveRuns(runs);
     return runData;
   }
 }
