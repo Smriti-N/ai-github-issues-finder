@@ -1,0 +1,24 @@
+[
+  {
+    "run_id": "run_omega_default_001",
+    "pipeline_status": "COMPLETED",
+    "source": "omega_run",
+    "generated_at": "2026-12-18T07:59:33.343Z",
+    "issues": [
+      {
+        "issue_number": 301,
+        "title": "Add GitHub rate-limit backoff in Omega collector",
+        "status": "ELIGIBLE",
+        "reason": "Clear implementation scope with minimal external dependency changes.",
+        "url": "https://github.com/example/repo/issues/301"
+      },
+      {
+        "issue_number": 302,
+        "title": "Refactor legacy CLI flag parser",
+        "status": "SKIPPED",
+        "reason": "Requires major architectural changes across legacy entrypoints.",
+        "url": "https://github.com/example/repo/issues/302"
+      }
+    ]
+  }
+]
