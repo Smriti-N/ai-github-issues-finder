@@ -34,3 +34,7 @@ An automated developer triage dashboard that ingests triage runs, computes stats
    node -c backend/server.js
    node -c scripts/send-omega-run.js
    ```
+
+---
+
+AI agents that find unclaimed Github issues overnight, prioritize them and suggest how to start with it.

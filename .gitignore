@@ -4,3 +4,6 @@ dist/
 *.log
 .tirion/
 .agents/
+runs/
+_pycache_/
+analysis_output.json
