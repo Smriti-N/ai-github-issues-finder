@@ -41,7 +41,8 @@ const req = http.request(options, (res) => {
   });
   res.on("end", () => {
     console.log(`Status Code: ${res.statusCode}`);
-    console.log("Response:", data);
+    const sanitizedData = typeof data === "string" ? data.replace(/[\r\n]/g, "") : String(data).replace(/[\r\n]/g, "");
+    console.log("Response:", sanitizedData);
   });
 });
 
