@@ -24,7 +24,8 @@ def run_analysis():
     
     try:
         raw_issues = client.get_issues()
-        eligible_issues = IssueFilter().filter(raw_issues)
+        eligible_issues, skipped_issues = IssueFilter().filter(raw_issues)
+        logger.info(f"Filtered issues: {len(eligible_issues)} eligible, {len(skipped_issues)} skipped")
         analysis_results = IssueAnalyzer().analyze(eligible_issues)
         
         # Convert dataclasses to dictionaries for clean JSON output
