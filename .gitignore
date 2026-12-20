@@ -5,5 +5,5 @@ dist/
 .tirion/
 .agents/
 runs/
-_pycache_/
+__pycache__/
 analysis_output.json
