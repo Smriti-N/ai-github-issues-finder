@@ -14,7 +14,7 @@ for (let i = 0; i < args.length; i++) {
   }
 }
 
-function runBatch() {
+async function runBatch() {
   let issues = [];
   if (fs.existsSync(issuesPath)) {
     try {
@@ -328,6 +328,56 @@ function runBatch() {
   const tempJsonPath = jsonReportPath + '.' + Date.now() + '.tmp';
   fs.writeFileSync(tempJsonPath, JSON.stringify(morningReport, null, 2), 'utf8');
   fs.renameSync(tempJsonPath, jsonReportPath);
+
+  // POST run results to backend API
+  try {
+    const runIssues = issues.map(issue => {
+      const repo = issue.repository || 'unknown';
+      const issueNumber = issue.number || issue.id || 'unknown';
+      const issueKey = `${repo}#${issueNumber}`;
+      const cpStatus = checkpoints[issueKey];
+      const isSkipped = issue.eligibility === 'SKIPPED' || cpStatus === 'SKIPPED';
+      let status = isSkipped ? 'SKIPPED' : 'ELIGIBLE';
+      let reason = '';
+      if (isSkipped) {
+        reason = issue.skipReason || skipReasons[issueKey] || 'Marked skipped by eligibility';
+      } else {
+        const resData = results[issueKey];
+        reason = (resData && (resData.summary || resData.analysis)) || 'Eligible and analyzed successfully.';
+      }
+      const issueUrl = issue.url || `https://github.com/${repo}/issues/${issueNumber}`;
+      return {
+        issue_number: String(issueNumber),
+        title: issue.title || issueKey,
+        status,
+        reason,
+        url: issueUrl
+      };
+    });
+
+    const pipelineStatus = failed > 0 ? 'FAILED' : 'COMPLETED';
+    const payload = {
+      run_id: runId,
+      pipeline_status: pipelineStatus,
+      source: 'omega_run',
+      generated_at: generatedAt,
+      issues: runIssues
+    };
+
+    const response = await fetch('http://localhost:5000/api/runs', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+
+    if (!response.ok) {
+      console.log(`[Omega] Failed to POST run results to backend: HTTP ${response.status}`);
+    } else {
+      console.log(`[Omega] Successfully posted run results to backend.`);
+    }
+  } catch (err) {
+    console.log(`[Omega] Backend not running or failed to POST run results: ${err.message}`);
+  }
 
   // Generate Markdown report
   let mdContent = `# NightShift Morning Report
