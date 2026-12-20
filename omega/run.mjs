@@ -446,7 +446,9 @@ if (watchMode) {
   const runCycle = () => {
     try {
       console.log(`[${new Date().toISOString()}] Heartbeat: Starting scheduled run cycle.`);
-      runBatch();
+      runBatch().catch(err => {
+        console.error(`[${new Date().toISOString()}] Watch cycle batch error:`, err);
+      });
     } catch (err) {
       console.error(`[${new Date().toISOString()}] Error during watch cycle:`, err);
     }
@@ -454,5 +456,8 @@ if (watchMode) {
   runCycle();
   setInterval(runCycle, 15 * 60 * 1000);
 } else {
-  runBatch();
+  runBatch().catch(err => {
+    console.error("Batch run failed:", err);
+    process.exitCode = 1;
+  });
 }
