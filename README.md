@@ -12,6 +12,8 @@ Finding high-impact contribution opportunities in large open-source repositories
 
 ## 2. Repository Structure & Architecture
 
+![AI GitHub Issues Finder System Architecture](docs/architecture.png)
+
 The repository contains the following core directories and modules:
 
 - **`backend/`**: Express API server (Node.js) running on port **5000**.
