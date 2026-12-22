@@ -1,9 +1,11 @@
 node_modules/
 dist/
 .env
+.env.*
+!.env.example
 *.log
+!runs/*.log
 .tirion/
 .agents/
-runs/
 __pycache__/
 analysis_output.json

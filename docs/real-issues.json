@@ -1,0 +1,390 @@
+[
+  {
+    "id": 7164545318,
+    "repository": "react/react",
+    "number": 38887,
+    "title": "[Fizz] Dev builds overflow the stack on deep trees because retryNode wraps each element in debugTask.run",
+    "url": "https://github.com/react/react/issues/38887",
+    "labels": [],
+    "state": "open",
+    "assignees": [],
+    "hasLinkedPR": false,
+    "eligibility": true
+  },
+  {
+    "id": 7158419051,
+    "repository": "react/react",
+    "number": 38881,
+    "title": "[Flight] Cancelled renderToReadableStream never cleans up its taint queue: memory leak, quadratic with experimental_taintUniqueValue",
+    "url": "https://github.com/react/react/issues/38881",
+    "labels": [],
+    "state": "open",
+    "assignees": [],
+    "hasLinkedPR": false,
+    "eligibility": true
+  },
+  {
+    "id": 7158091688,
+    "repository": "react/react",
+    "number": 38880,
+    "title": "[Compiler Bug]: React Compiler fails to memoize static calls with mixed dependencies",
+    "url": "https://github.com/react/react/issues/38880",
+    "labels": [
+      "Type: Bug",
+      "Status: Unconfirmed"
+    ],
+    "state": "open",
+    "assignees": [],
+    "hasLinkedPR": false,
+    "eligibility": true
+  },
+  {
+    "id": 7143832964,
+    "repository": "react/react",
+    "number": 38872,
+    "title": "Bug: React.lazy ignores already-fulfilled tracked thenable status in lazyInitializer",
+    "url": "https://github.com/react/react/issues/38872",
+    "labels": [
+      "Status: Unconfirmed"
+    ],
+    "state": "open",
+    "assignees": [],
+    "hasLinkedPR": false,
+    "eligibility": true
+  },
+  {
+    "id": 7139031530,
+    "repository": "react/react",
+    "number": 38869,
+    "title": "Include a LICENSE file and copyright attribution in the `client-only` npm package",
+    "url": "https://github.com/react/react/issues/38869",
+    "labels": [],
+    "state": "open",
+    "assignees": [],
+    "hasLinkedPR": false,
+    "eligibility": true
+  },
+  {
+    "id": 7103069443,
+    "repository": "react/react",
+    "number": 38827,
+    "title": "wwjd.wwyd.wdid@gmail.com",
+    "url": "https://github.com/react/react/issues/38827",
+    "labels": [],
+    "state": "open",
+    "assignees": [],
+    "hasLinkedPR": false,
+    "eligibility": true
+  },
+  {
+    "id": 7088137764,
+    "repository": "react/react",
+    "number": 38817,
+    "title": "Bug: `renderToPipeableStream` from the Bun build of `react-dom/server` writes every chunk to the destination unbuffered",
+    "url": "https://github.com/react/react/issues/38817",
+    "labels": [
+      "Status: Unconfirmed"
+    ],
+    "state": "open",
+    "assignees": [],
+    "hasLinkedPR": false,
+    "eligibility": true
+  },
+  {
+    "id": 7084921142,
+    "repository": "react/react",
+    "number": 38808,
+    "title": "[Compiler Bug]: Stale output when a memoized block reassigns a variable it depends on",
+    "url": "https://github.com/react/react/issues/38808",
+    "labels": [],
+    "state": "open",
+    "assignees": [],
+    "hasLinkedPR": false,
+    "eligibility": true
+  },
+  {
+    "id": 7055278390,
+    "repository": "react/react",
+    "number": 38789,
+    "title": "Bug: [Fizz][Flight] A finished render keeps its callbacks and `writtenObjects` while async work from the render is pending",
+    "url": "https://github.com/react/react/issues/38789",
+    "labels": [],
+    "state": "open",
+    "assignees": [],
+    "hasLinkedPR": false,
+    "eligibility": true
+  },
+  {
+    "id": 7020314581,
+    "repository": "react/react",
+    "number": 38764,
+    "title": "[Compiler Bug]:     Result combinators reject valid Ok-to-Err and Err-to-Ok chains",
+    "url": "https://github.com/react/react/issues/38764",
+    "labels": [
+      "Type: Bug",
+      "Status: Unconfirmed"
+    ],
+    "state": "open",
+    "assignees": [],
+    "hasLinkedPR": false,
+    "eligibility": true
+  },
+  {
+    "id": 7020288536,
+    "repository": "react/react",
+    "number": 38763,
+    "title": "[Compiler Bug]: TypeScript function overloads (TSDeclareFunction) on components lead to invalid compiler output",
+    "url": "https://github.com/react/react/issues/38763",
+    "labels": [
+      "Type: Bug",
+      "Status: Unconfirmed"
+    ],
+    "state": "open",
+    "assignees": [],
+    "hasLinkedPR": false,
+    "eligibility": true
+  },
+  {
+    "id": 7014225897,
+    "repository": "react/react",
+    "number": 38752,
+    "title": "[Compiler Bug]: Unexpected lack of memoization of callbacks returned from a custom hook",
+    "url": "https://github.com/react/react/issues/38752",
+    "labels": [
+      "Type: Bug",
+      "Status: Unconfirmed"
+    ],
+    "state": "open",
+    "assignees": [],
+    "hasLinkedPR": false,
+    "eligibility": true
+  },
+  {
+    "id": 6979820899,
+    "repository": "react/react",
+    "number": 38745,
+    "title": "[DevTools Bug]: \"The children should not have changed if we pass in the same set.\" when a deleted keyed Server Component shares its key with one in a bailed out host",
+    "url": "https://github.com/react/react/issues/38745",
+    "labels": [],
+    "state": "open",
+    "assignees": [],
+    "hasLinkedPR": false,
+    "eligibility": true
+  },
+  {
+    "id": 6975486315,
+    "repository": "react/react",
+    "number": 38742,
+    "title": "[Compiler Bug]: Rust compiler drops the outlined JSX component when an attribute name is a reserved word (ReferenceError: _temp is not defined)",
+    "url": "https://github.com/react/react/issues/38742",
+    "labels": [],
+    "state": "open",
+    "assignees": [],
+    "hasLinkedPR": false,
+    "eligibility": true
+  },
+  {
+    "id": 6971533486,
+    "repository": "react/react",
+    "number": 38735,
+    "title": "[DevTools Bug]: \"The children should not have changed if we pass in the same set.\" with an unkeyed Server Component next to a conditional sibling",
+    "url": "https://github.com/react/react/issues/38735",
+    "labels": [],
+    "state": "open",
+    "assignees": [],
+    "hasLinkedPR": false,
+    "eligibility": true
+  },
+  {
+    "id": 6958363978,
+    "repository": "react/react",
+    "number": 38732,
+    "title": "Bug: Fatal render error handling in throwAndUnwindWorkLoop and panicOnRootError leaks context stack across roots",
+    "url": "https://github.com/react/react/issues/38732",
+    "labels": [],
+    "state": "open",
+    "assignees": [],
+    "hasLinkedPR": false,
+    "eligibility": true
+  },
+  {
+    "id": 6951754396,
+    "repository": "react/react",
+    "number": 38719,
+    "title": "[Compiler Bug]: Function declarations placed after the last reachable `return` are dropped from compiled output (ReferenceError)",
+    "url": "https://github.com/react/react/issues/38719",
+    "labels": [],
+    "state": "open",
+    "assignees": [],
+    "hasLinkedPR": false,
+    "eligibility": true
+  },
+  {
+    "id": 6951753969,
+    "repository": "react/react",
+    "number": 38718,
+    "title": "[Compiler Bug]: Rust compiler compiles helper closures inside a `forwardRef`/`memo` callback as components (stale output, outlined functions reference undeclared variables)",
+    "url": "https://github.com/react/react/issues/38718",
+    "labels": [],
+    "state": "open",
+    "assignees": [],
+    "hasLinkedPR": false,
+    "eligibility": true
+  },
+  {
+    "id": 6941086857,
+    "repository": "react/react",
+    "number": 38713,
+    "title": "Bug: React Compiler drops local copy of module-level `let` before reassignment in event handler",
+    "url": "https://github.com/react/react/issues/38713",
+    "labels": [
+      "Status: Unconfirmed"
+    ],
+    "state": "open",
+    "assignees": [],
+    "hasLinkedPR": false,
+    "eligibility": true
+  },
+  {
+    "id": 6926997492,
+    "repository": "react/react",
+    "number": 38704,
+    "title": "[Compiler Bug]: Stale output when an object read with Map.get, at, find or pop is mutated",
+    "url": "https://github.com/react/react/issues/38704",
+    "labels": [],
+    "state": "open",
+    "assignees": [],
+    "hasLinkedPR": false,
+    "eligibility": true
+  },
+  {
+    "id": 6918607160,
+    "repository": "react/react",
+    "number": 38701,
+    "title": "Bug: Fragment refs don't update when children are unchanged",
+    "url": "https://github.com/react/react/issues/38701",
+    "labels": [
+      "Status: Unconfirmed"
+    ],
+    "state": "open",
+    "assignees": [],
+    "hasLinkedPR": false,
+    "eligibility": true
+  },
+  {
+    "id": 6911055390,
+    "repository": "react/react",
+    "number": 38700,
+    "title": "[Compiler Bug]:",
+    "url": "https://github.com/react/react/issues/38700",
+    "labels": [
+      "Type: Bug",
+      "Status: Unconfirmed"
+    ],
+    "state": "open",
+    "assignees": [],
+    "hasLinkedPR": false,
+    "eligibility": true
+  },
+  {
+    "id": 6902579858,
+    "repository": "react/react",
+    "number": 38696,
+    "title": "Perf: propagateParentContextChanges re-walks the same ancestors for every bailout",
+    "url": "https://github.com/react/react/issues/38696",
+    "labels": [
+      "Status: Unconfirmed"
+    ],
+    "state": "open",
+    "assignees": [],
+    "hasLinkedPR": false,
+    "eligibility": true
+  },
+  {
+    "id": 6881555383,
+    "repository": "react/react",
+    "number": 38691,
+    "title": "[react-compiler-runtime]: dist/index.js ships top-level \"use no memo\"; directive triggering bundler MODULE_LEVEL_DIRECTIVE warnings",
+    "url": "https://github.com/react/react/issues/38691",
+    "labels": [],
+    "state": "open",
+    "assignees": [],
+    "hasLinkedPR": false,
+    "eligibility": true
+  },
+  {
+    "id": 6871765641,
+    "repository": "react/react",
+    "number": 38679,
+    "title": "[Compiler Bug]: Temporal.Now.* methods are not treated as impure during render",
+    "url": "https://github.com/react/react/issues/38679",
+    "labels": [],
+    "state": "open",
+    "assignees": [],
+    "hasLinkedPR": false,
+    "eligibility": true
+  },
+  {
+    "id": 6862911777,
+    "repository": "react/react",
+    "number": 38672,
+    "title": "[Compiler Bug]: react-hooks/purity does not report crypto.randomUUID during render",
+    "url": "https://github.com/react/react/issues/38672",
+    "labels": [
+      "Type: Bug",
+      "Status: Unconfirmed"
+    ],
+    "state": "open",
+    "assignees": [],
+    "hasLinkedPR": false,
+    "eligibility": true
+  },
+  {
+    "id": 6841869630,
+    "repository": "react/react",
+    "number": 38654,
+    "title": "Bug: `.claude/settings.json` `SessionStart` hook reads `.claude/instructions.md` via relative path without `$CLAUDE_PROJECT_DIR`",
+    "url": "https://github.com/react/react/issues/38654",
+    "labels": [],
+    "state": "open",
+    "assignees": [],
+    "hasLinkedPR": false,
+    "eligibility": true
+  },
+  {
+    "id": 6841869144,
+    "repository": "react/react",
+    "number": 38653,
+    "title": "Bug: Contradictory commit prefix rules between `compiler/.claude/rules/commit-convention.md` and `compiler/.claude/skills/compiler-commit/SKILL.md` for `compiler/docs/rust-port/`",
+    "url": "https://github.com/react/react/issues/38653",
+    "labels": [],
+    "state": "open",
+    "assignees": [],
+    "hasLinkedPR": false,
+    "eligibility": true
+  },
+  {
+    "id": 6841868546,
+    "repository": "react/react",
+    "number": 38652,
+    "title": "Bug: `compiler/.claude/rules/*.md` use Cursor `globs:` frontmatter instead of Claude Code `paths:`",
+    "url": "https://github.com/react/react/issues/38652",
+    "labels": [],
+    "state": "open",
+    "assignees": [],
+    "hasLinkedPR": false,
+    "eligibility": true
+  },
+  {
+    "id": 6833985298,
+    "repository": "react/react",
+    "number": 38646,
+    "title": "[Compiler Bug]: react-hooks/purity does not report URL.createObjectURL during render",
+    "url": "https://github.com/react/react/issues/38646",
+    "labels": [],
+    "state": "open",
+    "assignees": [],
+    "hasLinkedPR": false,
+    "eligibility": true
+  }
+]
