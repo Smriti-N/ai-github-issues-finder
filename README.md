@@ -77,14 +77,17 @@ npm run dev
 ```bash
 node scripts/send-omega-run.js
 ```
+*(Note: `send-omega-run.js` sends hardcoded SAMPLE data only)*
 
 ---
 
-## 5. Autonomous Execution, Checkpoints & Logs
+## 5. Omega workflow
 
-- **Timestamped Logs**: Pipeline execution logs are recorded under `runs/nightshift-run.log`.
-- **Omega Workflow**: Batch execution in `omega/run.mjs` processes issues sequentially with a 15-second pause between calls and exponential backoff retry logic.
-- **Checkpoints**: Checkpoint state is persisted in `omega/output/checkpoint.json` to allow resumable execution after interruptions.
+- **Setup**: Node 22.18+, `npm install -g @future-agi/omega`, `omega login` (never commit keys), copy `.env.example`.
+- **Run**: `python scripts/fetch_issues.py` (fetches 30 public react/react issues into `docs/real-issues.json`), start the backend (`cd backend; npm start`), then `node omega/run.mjs docs/real-issues.json`; add `--watch` to repeat every 15 minutes.
+- **Reliability**: `omega/output/checkpoint.json` skips finished issues after a restart; 3 retries with backoff; 2-minute timeout; 15-second pause between calls; logs in `runs/nightshift-run.log`; Morning Report in `omega/output/morning-report.md` and `.json`.
+- **Run evidence**: watch run started about 06:48 UTC on 22 Dec 2026; last logged cycle 12:36:43 UTC (5h 48m logged); stopped about 12:48 UTC.
+- **Limits**: analysis only, no code changes; the fetch script does not check for linked PRs.
 
 ---
 
