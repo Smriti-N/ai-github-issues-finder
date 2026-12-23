@@ -4,8 +4,10 @@
 
 The **AI GitHub Issues Finder** is a powerful diagnostic dashboard that bridges the gap between automated issue triage and real-time repository exploration. It provides developers and project managers with immediate clarity on repository status, critical issues, and AI-driven recommendations.
 
-![Tech Stack](https://img.shields.io/badge/Stack-React_Vite_Node.js_Express_Python_3-blue)
-![Status](https://img.shields.io/badge/Tests-10_Passing-brightgreen)
+![React + Vite](https://img.shields.io/badge/React-Vite-61DAFB?logo=react&logoColor=black)
+![Node.js + Express](https://img.shields.io/badge/Node.js-Express-339933?logo=nodedotjs&logoColor=white)
+![Python 3](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
+![pytest](https://img.shields.io/badge/pytest-10%20passing-brightgreen)
 
 ---
 
@@ -19,14 +21,15 @@ We have evolved the dashboard from a static viewer of persisted Omega runs to a 
 *   **Real-time Dashboard Update:** When you trigger a fetch, the Express backend (`GET /api/github/issues`) proxies the GitHub REST API v3. The dashboard instantly updates the **Overview Statistics** and **Triage Panels** to reflect the external repository’s issues, providing immediate insights into any codebase.
 *   **Clean Reset Flow:** Easily toggle back to your baseline. Clicking **Use Default** or the top-right **Refresh** button clears the sidebar state and restores the persisted default Omega run (`run_omega_default_001`).
 
-<!-- Replace with screenshot of Live External Repo Fetching in action -->
-![Live External Repo Issues Fetching](docs/live-repo-issues-demo.png)
+
+<img width="949" height="467" alt="Screenshot 2026-12-23 115559" src="https://github.com/user-attachments/assets/a141aad3-8df9-4b1a-9318-11988c2d13fa" />
 
 ---
 
 ## 🏗️ System Architecture & Repository Structure
 
-![System Architecture & Repository Structure](docs/architecture-and-structure.png)
+<img width="1672" height="941" alt="AI GitHub Issues Finder Architecture" src="https://github.com/user-attachments/assets/14d73495-dbba-4fa3-be37-a523c02c7db1" />
+
 
 ### Repository Tree
 ```text
@@ -41,14 +44,8 @@ We have evolved the dashboard from a static viewer of persisted Omega runs to a 
 ```
 
 ### Mermaid Architecture
-```mermaid
-graph TD
-    FE[React/Vite Frontend - 5173] -->|API Calls| BE[Express Backend - 5000]
-    BE <-->|Read/Write| JSON[(backend/data/runs.json)]
-    BE -->|Proxy Request| GH[GitHub REST API v3]
-    PY[Python Analysis Engine] -->|Triage/Filter| JSON
-    PY -->|Data Source| GH
-```
+<img width="1672" height="941" alt="AI GitHub Issues Finder Architecture (2)" src="https://github.com/user-attachments/assets/66da39b3-1287-4d7b-912a-8335a40dff8a" />
+
 
 ---
 
