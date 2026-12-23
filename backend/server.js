@@ -218,6 +218,63 @@ app.get("/api/runs", async (req, res) => {
   }
 });
 
+// GET /api/github/issues
+app.get("/api/github/issues", async (req, res) => {
+  const { repo, requirement } = req.query;
+
+  if (!repo || !/^[A-Za-z0-9_.-]+\/[A-Za-z0-9_.-]+$/.test(repo)) {
+    return res.status(400).json({ error: "Invalid repository format. Expected owner/repo." });
+  }
+
+  try {
+    const headers = {
+      "Accept": "application/vnd.github+json",
+      "User-Agent": "ai-github-issues-finder"
+    };
+    if (process.env.GITHUB_TOKEN) {
+      headers["Authorization"] = `Bearer ${process.env.GITHUB_TOKEN}`;
+    }
+
+    const response = await globalThis.fetch(`https://api.github.com/repos/${repo}/issues?state=open&per_page=30`, { headers });
+
+    if (response.status === 404) return res.status(404).json({ error: "Repository not found or private." });
+    if (response.status === 403) return res.status(403).json({ error: "GitHub API rate limit exceeded." });
+    if (!response.ok) return res.status(502).json({ error: "Failed to fetch issues from GitHub." });
+
+    const allIssues = await response.json();
+    const filteredIssues = allIssues.filter(item => !item.pull_request);
+
+    let resultIssues = filteredIssues;
+    if (requirement) {
+      const reqLower = requirement.toLowerCase();
+      resultIssues = filteredIssues.filter(issue => {
+        const title = issue.title.toLowerCase();
+        const body = (issue.body || "").toLowerCase();
+        const labels = issue.labels.map(l => l.name.toLowerCase()).join(" ");
+        return title.includes(reqLower) || body.includes(reqLower) || labels.includes(reqLower);
+      });
+    }
+
+    return res.json({
+      repo,
+      requirement: requirement || "",
+      count: resultIssues.length,
+      issues: resultIssues.map(i => ({
+        number: i.number,
+        title: i.title,
+        html_url: i.html_url,
+        state: i.state,
+        labels: i.labels.map(l => l.name),
+        assignees: i.assignees.length,
+        updated_at: i.updated_at
+      }))
+    });
+  } catch (error) {
+    console.error("GitHub fetch error:", error);
+    return res.status(502).json({ error: "Failed to connect to GitHub." });
+  }
+});
+
 if (require.main === module) {
   app.listen(PORT, () => {
     console.log(`Backend server running on port ${PORT}`);

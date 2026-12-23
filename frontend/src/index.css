@@ -301,6 +301,67 @@ body::before {
   padding-left: 1.15rem;
 }
 
+.sidebar-repo-issues {
+  margin-top: 1rem;
+}
+
+.repo-issues-content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 0.5rem;
+}
+
+.repo-issues-content input {
+  width: 100%;
+  padding: 0.5rem;
+  border-radius: 4px;
+  border: 1px solid var(--card-border);
+  background: var(--bg-secondary);
+  color: var(--text-main);
+}
+
+.repo-issues-content button {
+  padding: 0.5rem;
+  background: var(--accent-indigo);
+  color: white;
+  border: none;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.repo-issues-content button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.issues-list {
+  max-height: 200px;
+  overflow-y: auto;
+  margin-top: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+
+.issue-item {
+  font-size: 0.85rem;
+  padding: 0.4rem;
+  border-bottom: 1px solid var(--card-border);
+}
+
+.issue-item a {
+  color: var(--accent-cyan);
+  margin-right: 0.5rem;
+  text-decoration: none;
+}
+
+.error-text {
+  color: var(--accent-magenta);
+  font-size: 0.8rem;
+  margin-top: 0.25rem;
+}
+
 /* Main Content Wrapper */
 .app-main-content {
   flex-grow: 1;
