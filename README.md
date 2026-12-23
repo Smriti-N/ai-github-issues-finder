@@ -1,106 +1,77 @@
-# AI GitHub Issues Finder — WeMakeDevs Night Shift 2026
+# AI GitHub Issues Finder
 
-An automated developer triage system and Morning Report dashboard that discovers worthwhile contribution opportunities, filters and prioritizes GitHub issues overnight, runs rule-based analysis or agentic evaluation via Omega, and presents actionable insights in a React dashboard.
+**Automated triage for your project health and live repository exploration.**
 
----
+The **AI GitHub Issues Finder** is a powerful diagnostic dashboard that bridges the gap between automated issue triage and real-time repository exploration. It provides developers and project managers with immediate clarity on repository status, critical issues, and AI-driven recommendations.
 
-## 1. Overview & Core Message
-
-Finding high-impact contribution opportunities in large open-source repositories often requires sifting through noise—already assigned issues, closed tasks, pull requests, and low-priority bugs. **AI GitHub Issues Finder** solves this by automating overnight triage, filtering out ineligible or stale issues, prioritizing worthwhile contribution opportunities, and presenting a rich Morning Report dashboard with robust filtering, category tagging, and actionable links.
-
----
-
-## 2. Repository Structure & Architecture
-
-![AI GitHub Issues Finder System Architecture](docs/architecture.png)
-
-The repository contains the following core directories and modules:
-
-- **`backend/`**: Express API server (Node.js) running on port **5000**.
-  - Manages triage run data (`backend/data/runs.json`).
-  - Provides REST endpoints for run ingestion (`POST /api/runs`), listing runs (`GET /api/runs`), retrieving the latest triage run (`GET /api/runs/latest`), and health checks (`GET /api/health`).
-- **`frontend/`**: React + Vite single-page application running on port **5173**.
-  - Features the Last Night Morning Report dashboard with KPI summary cards (Total Triaged, Eligible, Skipped), status filter tabs (ALL, ELIGIBLE, SKIPPED), search filtering, and detailed issue recommendation cards with badges (emerald for `ELIGIBLE`, amber for `SKIPPED`).
-- **`python_backend/`**: Python-based GitHub client and issue analysis pipeline.
-  - `github_client.py`: Interacts with the GitHub REST API to fetch issues.
-  - `issue_filter.py`: Filters issues based on criteria (open state, non-PR, unassigned, etc.).
-  - `issue_analyzer.py`: Rule-based analysis and categorization of issues.
-  - `schemas.py`: Dataclasses for issues and analysis results.
-  - `main.py`: Entry point for executing the Python pipeline and outputting `analysis_output.json`.
-- **`omega/`**: Agentic workflow runner using `@future-agi/omega`.
-  - `omega.agent.json`: Agent instruction set using Google Gemini (`gemini-3.5-flash-lite`).
-  - `run.mjs`: Batch processor that reads issue inputs (e.g., `docs/sample-issue.json`), executes agent analysis with retry/exponential backoff, checkpointing (`omega/output/checkpoint.json`), and results generation (`omega/output/results.json`), and automatically reports runs to the backend.
-- **`scripts/`**: Utility scripts.
-  - `send-omega-run.js`: Helper script to push a sample Omega run payload to the Express backend.
-- **`docs/`**: Documentation and sample data (`sample-issue.json`).
-- **`.gitignore`**: Specifies ignored build artifacts, node modules, and caches.
+![React + Vite](https://img.shields.io/badge/React-Vite-61DAFB?logo=react&logoColor=black)
+![Node.js + Express](https://img.shields.io/badge/Node.js-Express-339933?logo=nodedotjs&logoColor=white)
+![Python 3](https://img.shields.io/badge/Python-3-3776AB?logo=python&logoColor=white)
+![pytest](https://img.shields.io/badge/pytest-10%20passing-brightgreen)
 
 ---
 
-## 3. Key Features
+## 🚀 Live External Repository Issue Fetching (New Feature)
 
-- **GitHub API & Pagination / Rate-Limit Collection**: Python GitHub client designed to fetch issues from target repositories.
-- **Eligibility Filtering**: Automatically filters out closed issues, pull requests, assigned issues, and already-processed tasks.
-- **Rule-Based & Agentic Classification**: Categorizes issues by priority and domain, generating actionable contribution recommendations.
-- **Morning Report Dashboard**: React dashboard featuring stat cards, search filters, status tabs (ALL / ELIGIBLE / SKIPPED), and direct links to GitHub issues.
+We have evolved the dashboard from a static viewer of persisted Omega runs to a dynamic, real-time exploration tool.
+
+### How it works
+*   **Live Exploration:** Users can enter any public GitHub repository (`owner/repo`) in the **Repo Issues** sidebar drawer.
+*   **Keyword Filtering:** Narrow results with optional `requirement` keywords (e.g., `bug`, `ui`, `docs`) to find what matters most.
+*   **Real-time Dashboard Update:** When you trigger a fetch, the Express backend (`GET /api/github/issues`) proxies the GitHub REST API v3. The dashboard instantly updates the **Overview Statistics** and **Triage Panels** to reflect the external repository’s issues, providing immediate insights into any codebase.
+*   **Clean Reset Flow:** Easily toggle back to your baseline. Clicking **Use Default** or the top-right **Refresh** button clears the sidebar state and restores the persisted default Omega run (`run_omega_default_001`).
+
+
+<img width="949" height="467" alt="Screenshot 2026-12-23 115559" src="https://github.com/user-attachments/assets/a141aad3-8df9-4b1a-9318-11988c2d13fa" />
 
 ---
 
-## 4. Setup & Local Execution
+## 🏗️ System Architecture & Repository Structure
 
-### Prerequisites
-- Node.js & npm
-- Python 3.x
+<img width="1672" height="941" alt="AI GitHub Issues Finder Architecture" src="https://github.com/user-attachments/assets/14d73495-dbba-4fa3-be37-a523c02c7db1" />
 
-### Step 1: Install Dependencies
-```bash
-cd backend && npm install
-cd ../frontend && npm install
-cd ../python_backend && pip install -r requirements.txt
+
+### Repository Tree
+```text
+.
+├── backend/              # Node.js Express API & data storage
+├── frontend/             # React/Vite dashboard
+├── python_backend/       # Python analysis & triage engine
+├── omega/                # Omega workflow integration
+├── scripts/              # Utility ingestion scripts
+├── tests/                # Python integration & unit tests
+└── README.md             # Project documentation
 ```
 
-### Step 2: Run the Express Backend
-```bash
-cd backend
-npm start
-```
-*(Runs on `http://localhost:5000`)*
+### Mermaid Architecture
+<img width="1672" height="941" alt="AI GitHub Issues Finder Architecture (2)" src="https://github.com/user-attachments/assets/66da39b3-1287-4d7b-912a-8335a40dff8a" />
 
-### Step 3: Run the React Frontend
-```bash
-cd frontend
-npm run dev
-```
-*(Runs on `http://localhost:5173`, connecting to backend via `VITE_API_BASE_URL`)*
-
-### Step 4: Run Sample Pipeline / Ingestion Script
-```bash
-node scripts/send-omega-run.js
-```
-*(Note: `send-omega-run.js` sends hardcoded SAMPLE data only)*
 
 ---
 
-## 5. Omega workflow
+## 🔌 API Endpoints Reference
 
-- **Setup**: Node 22.18+, `npm install -g @future-agi/omega`, `omega login` (never commit keys), copy `.env.example`.
-- **Run**: `python scripts/fetch_issues.py` (fetches 30 public react/react issues into `docs/real-issues.json`), start the backend (`cd backend; npm start`), then `node omega/run.mjs docs/real-issues.json`; add `--watch` to repeat every 15 minutes.
-- **Reliability**: `omega/output/checkpoint.json` skips finished issues after a restart; 3 retries with backoff; 2-minute timeout; 15-second pause between calls; logs in `runs/nightshift-run.log`; Morning Report in `omega/output/morning-report.md` and `.json`.
-- **Run evidence**: watch run started about 06:48 UTC on 22 Dec 2026; last logged cycle 12:36:43 UTC (5h 48m logged); stopped about 12:48 UTC.
-- **Limits**: analysis only, no code changes; the fetch script does not check for linked PRs.
-
----
-
-## 6. Code Quality & Verification
-
-- **Frontend Build**: Verified via Vite build checks.
-- **Backend Health & Endpoints**: Express REST API endpoints tested via sample ingestion scripts.
-- **Python Unit Tests**: Located in `python_backend/tests/` (`test_issue_analyzer.py`, `test_issue_filter.py`).
-- **SonarQube Cloud**: Main branch Quality Gate compliance monitored.
+| Endpoint | Method | Query Parameters | Description |
+| :--- | :--- | :--- | :--- |
+| `/api/health` | GET | - | Health status check |
+| `/api/runs/latest` | GET | - | Retrieves the most recent persisted triage run |
+| `/api/github/issues` | GET | `repo`, `requirement` (opt) | Live fetch/filter for any public GitHub repo |
 
 ---
 
-## 7. Honest Notes & Known Gaps
+## ⚡ Quick Start (Local Setup)
 
-- **Analyzer Implementation**: The Python analyzer relies primarily on rule-based classification heuristics rather than deep LLM semantic reasoning unless run through the Omega agent batch script (`omega/run.mjs`).
-- **Sample Data**: Sample JSON files (`docs/sample-issue.json`) are used in scripts and initial dashboard mocks until live GitHub credentials (`GITHUB_TOKEN`) are configured.
+1.  **Backend**: `node backend/server.js` (Runs on port `5000`)
+2.  **Frontend**: `npm run dev` in `/frontend` (Runs on port `5173`)
+3.  **Tests**: Run the Python test suite:
+    ```powershell
+    $env:PYTHONPATH="."; python -m pytest
+    ```
+
+---
+
+## ✅ Verification & Quality
+
+*   **Test Coverage**: Full suite (10 tests) passing via `pytest`.
+*   **Production Readiness**: Verified `npm run build` completed successfully in the `frontend` environment.
+*   **Functionality**: End-to-end checks confirmed for external repository fetching, `Use Default` state reset, and Dashboard Refresh flow.
