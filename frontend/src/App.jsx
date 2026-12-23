@@ -3,59 +3,13 @@ import React, { useState, useEffect, useCallback, useRef } from "react";
 const API_BASE_URL =
   import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
 
-// 3D Tilt Card Component for enhanced interactive depth & glow
+// Flat-aligned Card Component for subtle hover lift & glow
 function TiltCard({ children, className = "", style = {} }) {
-  const cardRef = useRef(null);
-  const [transformStyle, setTransformStyle] = useState("");
-  const [glowStyle, setGlowStyle] = useState({ opacity: 0, x: 0, y: 0 });
-
-  const handleMouseMove = (e) => {
-    if (!cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-
-    const xc = rect.width / 2;
-    const yc = rect.height / 2;
-
-    const dx = (x - xc) / (xc / 12);
-    const dy = (y - yc) / (yc / 12);
-
-    setTransformStyle(
-      `perspective(1000px) rotateX(${-dy}deg) rotateY(${dx}deg) translateY(-4px) scale3d(1.01, 1.01, 1.01)`
-    );
-    setGlowStyle({
-      opacity: 1,
-      x,
-      y,
-    });
-  };
-
-  const handleMouseLeave = () => {
-    setTransformStyle(
-      "perspective(1000px) rotateX(0deg) rotateY(0deg) translateY(0px) scale3d(1, 1, 1)"
-    );
-    setGlowStyle((prev) => ({ ...prev, opacity: 0 }));
-  };
-
   return (
     <div
-      ref={cardRef}
       className={`tilt-card ${className}`}
-      style={{
-        transform: transformStyle,
-        ...style,
-      }}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
+      style={style}
     >
-      <div
-        className="card-pointer-glow"
-        style={{
-          opacity: glowStyle.opacity,
-          background: `radial-gradient(400px circle at ${glowStyle.x}px ${glowStyle.y}px, rgba(168, 85, 247, 0.18), transparent 60%)`,
-        }}
-      />
       {children}
     </div>
   );

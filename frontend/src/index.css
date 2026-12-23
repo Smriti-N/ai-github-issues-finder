@@ -529,24 +529,16 @@ body::before {
   color: var(--text-dim);
 }
 
-/* 3D Tilt Card & Glassmorphism */
+/* Flat-aligned Card & Glassmorphism with Subtle Hover Lift */
 .tilt-card {
-  transform-style: preserve-3d;
   will-change: transform;
-  transition: transform 0.15s ease-out, border-color 0.25s, box-shadow 0.25s;
+  transition: transform 180ms ease, border-color 180ms ease, box-shadow 180ms ease;
   position: relative;
   overflow: hidden;
 }
 
 .card-pointer-glow {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  pointer-events: none;
-  transition: opacity 0.2s ease;
-  z-index: 1;
+  display: none;
 }
 
 .glass-card {
@@ -910,9 +902,19 @@ body::before {
 }
 
 .tilt-card:hover {
-  border-color: var(--card-hover-border);
-  box-shadow: 0 24px 50px -12px rgba(168, 85, 247, 0.3),
-              0 0 30px rgba(147, 51, 234, 0.2);
+  transform: translateY(-3px);
+  border-color: var(--card-hover-border, rgba(168, 85, 247, 0.4));
+  box-shadow: 0 12px 30px -10px rgba(168, 85, 247, 0.25),
+              0 0 20px rgba(147, 51, 234, 0.12);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tilt-card {
+    transition: none !important;
+  }
+  .tilt-card:hover {
+    transform: none !important;
+  }
 }
 
 /* Animated Letter-Edge Glitter / Shimmer Effect on Titles */
