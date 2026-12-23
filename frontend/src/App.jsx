@@ -71,6 +71,11 @@ export default function App() {
   const [theme, setTheme] = useState(() => {
     return localStorage.getItem("synaptix_theme") || "dark";
   });
+  const [repoInput, setRepoInput] = useState("");
+  const [reqInput, setReqInput] = useState("");
+  const [repoIssues, setRepoIssues] = useState([]);
+  const [loadingIssues, setLoadingIssues] = useState(false);
+  const [errorIssues, setErrorIssues] = useState("");
 
   useEffect(() => {
     localStorage.setItem("synaptix_theme", theme);
@@ -102,6 +107,51 @@ export default function App() {
       setIsRefreshing(false);
     }
   }, []);
+
+  const fetchRepoIssues = async () => {
+    if (repoInput === "Smriti-N/ai-github-issues-finder") {
+      setRepoIssues([]);
+      setErrorIssues("");
+      fetchLatestRun();
+      return;
+    }
+    setLoadingIssues(true);
+    setErrorIssues("");
+    setRepoIssues([]);
+    try {
+      const url = `${API_BASE_URL}/api/github/issues?repo=${repoInput}${reqInput ? `&requirement=${reqInput}` : ""}`;
+      const res = await fetch(url);
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed to fetch issues");
+      
+      setRepoIssues(data.issues);
+      
+      // Update dashboard to reflect the fetched repo
+      setLatestRun({
+        run_id: `repo_${repoInput.replace("/", "_")}`,
+        pipeline_status: "COMPLETED",
+        source: `github_live:${repoInput}`,
+        generated_at: new Date().toISOString(),
+        issues: data.issues.map(i => ({
+          issue_number: i.number,
+          title: i.title,
+          status: "ELIGIBLE", // default status for external repo
+          reason: "Fetched from GitHub",
+          url: i.html_url
+        })),
+        summary: {
+          totalTriaged: data.count,
+          eligibleCount: data.count,
+          skippedCount: 0
+        }
+      });
+      setLoading(false);
+    } catch (e) {
+      setErrorIssues(e.message);
+    } finally {
+      setLoadingIssues(false);
+    }
+  };
 
   useEffect(() => {
     fetchLatestRun();
@@ -184,6 +234,30 @@ export default function App() {
             Runs Persisted: <span className="code-font">{issues.length > 0 ? "Synced" : "Ready"}</span>
           </div>
         </div>
+
+        <div className="sidebar-repo-issues sidebar-orb-card">
+          <div className="sidebar-status-header">
+            <span className="status-dot blue-dot"></span>
+            <span className="sidebar-status-title">Repo Issues</span>
+          </div>
+          <div className="repo-issues-content">
+            <input type="text" placeholder="owner/repo" value={repoInput} onChange={(e) => setRepoInput(e.target.value)} />
+            <button onClick={() => setRepoInput("Smriti-N/ai-github-issues-finder")}>Use Default</button>
+            <input type="text" placeholder="requirement (optional)" value={reqInput} onChange={(e) => setReqInput(e.target.value)} />
+            <button onClick={fetchRepoIssues} disabled={loadingIssues}>
+              {loadingIssues ? "Fetching..." : "Fetch"}
+            </button>
+            {errorIssues && <p className="error-text">{errorIssues}</p>}
+            <div className="issues-list">
+              {repoIssues.map(issue => (
+                <div key={issue.number} className="issue-item">
+                  <a href={issue.html_url} target="_blank" rel="noopener noreferrer">#{issue.number}</a>
+                  <span>{issue.title}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
       </aside>
 
       {/* Main Content Area */}
@@ -213,7 +287,12 @@ export default function App() {
             {/* Refresh Button */}
             <button
               className={`refresh-btn ${isRefreshing ? "spin" : ""}`}
-              onClick={fetchLatestRun}
+              onClick={() => {
+                setRepoInput("Smriti-N/ai-github-issues-finder");
+                setRepoIssues([]);
+                setErrorIssues("");
+                fetchLatestRun();
+              }}
               disabled={isRefreshing}
               title="Refresh Data"
               aria-label="Refresh Data"
